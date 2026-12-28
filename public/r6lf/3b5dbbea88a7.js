@@ -6634,7 +6634,7 @@ progress.ready.then(x=>{
     window.__obAuthHoldRankSync=true;
   }
 
-  const COPY={vi:{"barGuest":"Chơi tiếp trên mọi thiết bị","barSignIn":"Đăng nhập","barSyncing":"Đang đồng bộ tiến trình…","barPending":"Đã đăng nhập · Lv.{0} · Đang chờ đồng bộ","barSynced":"Đã đồng bộ · Lv.{0}","barAccount":"Tài khoản","close":"Đóng","mergeTitle":"Gộp tiến trình chơi?","mergeSub":"Bạn đang có tiến trình trên máy này và trên đám mây. Sẽ giữ màn cao nhất ở mỗi chế độ.","mergeCancel":"Để sau","mergeAccept":"Gộp tiến trình","merging":"Đang gộp…","back":"Quay lại","welcomeTitle":"Lưu đám mây","welcomeSub":"Đăng nhập để lưu màn cao nhất ở mỗi chế độ và chơi tiếp trên thiết bị khác.","googleBtn":"Đăng nhập bằng Google","or":"HOẶC","emailEntry":"Tiếp tục bằng Email","emailTitle":"Tiếp tục bằng Email","emailSub":"Nhập email của bạn để nhận mã đăng nhập 6 chữ số.","emailPlaceholder":"name@example.com","sendCode":"Gửi mã 6 chữ số","sending":"Đang gửi…","haveCode":"Đã có mã 6 chữ số?","codeTitle":"Nhập mã xác minh","codeSub":"Chúng tôi đã gửi mã 6 chữ số tới {0}","codePlaceholder":"000000","verifyBtn":"Xác minh & Đăng nhập","verifying":"Đang xác minh…","changeEmail":"Đổi email","resend":"Gửi lại mã","resendWait":"Gửi lại sau {0} giây","sameMethodTip":"Mẹo: Dùng cùng một phương thức đăng nhập trên mỗi thiết bị.","accTitle":"Đồng bộ đám mây đang bật","accSub":"Màn cao nhất ở mỗi chế độ sẽ tự động gộp.","tagGoogle":"Google","tagEmail":"Email","levelsLine":"Cổ điển Lv.{0} · Utopia Lv.{1} · Thùng rác Lv.{2}","errMailBusy":"Mã email tạm thời không khả dụng. Hãy chơi với tư cách khách hoặc thử lại sau.","signOut":"Đăng xuất","keepLocal":"Khi đăng xuất, dữ liệu trên trình duyệt sẽ được xóa sạch (bản lưu đám mây vẫn an toàn).","resumeTitle":"Lưu tiến trình của thiết bị này?","resumeSub":"Thao tác này sẽ lưu tiến trình vào tài khoản và giữ màn cao nhất ở mỗi chế độ.","resumeAccept":"Lưu tiến trình","signingOut":"Đang đăng xuất…","deleteCloud":"Xóa dữ liệu đám mây","deleteConfirm":"Chạm lại lần nữa để xóa vĩnh viễn bản lưu đám mây","deletingCloud":"Đang xóa…","errTabChanged":"Tài khoản đã thay đổi ở thẻ khác. Đã hủy thao tác.","errEmail":"Vui lòng nhập địa chỉ email hợp lệ.","errCode":"Nhập mã 6 chữ số từ email của bạn.","errExpired":"Mã đã hết hạn. Chạm Gửi lại để nhận mã mới.","errAttempts":"Nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.","errRate":"Quá nhiều yêu cầu hôm nay. Vui lòng thử lại sau.","errCooldown":"Vui lòng đợi {0} giây trước khi yêu cầu mã khác.","errGoogleOff":"Đăng nhập Google chưa được bật trên tên miền này.","errMailOff":"Dịch vụ xác minh email đang được cấu hình. Hãy thử đăng nhập Google hoặc thử lại sau.","errPreview":"Tính năng đăng nhập chạy trên bản web trực tuyến.","errNetwork":"Không thể kết nối lúc này. Tiến trình của bạn vẫn an toàn trên trình duyệt này."},
+  const COPY={vi:{"barGuest":"Chơi tiếp trên mọi thiết bị","barSignIn":"Đăng nhập","barSyncing":"Đang đồng bộ tiến trình…","barPending":"Đã đăng nhập · Lv.{0} · Đang chờ đồng bộ","barSynced":"Đã đồng bộ · Lv.{0}","barAccount":"Tài khoản","close":"Đóng","mergeTitle":"Gộp tiến trình chơi?","mergeSub":"Bạn đang có tiến trình trên máy này và trên đám mây. Sẽ giữ màn cao nhất ở mỗi chế độ.","chooseTitle":"Chọn dữ liệu muốn giữ","chooseSub":"Phát hiện 2 bản lưu khác nhau. Bạn có thể gộp tiến trình, hoặc giữ 1 bản và xóa vĩnh viễn bản còn lại (gồm cả điểm bảng xếp hạng & Thử thách ngày).","cmpDevice":"Trên trình duyệt","cmpAccount":"Tài khoản Google","cmpEmpty":"Chưa có tiến trình","cmpClassic":"Cổ điển Lv.{0}","cmpUtopia":"Utopia Lv.{0}","cmpBin":"Thùng rác {0}","cmpDaily":"Thử thách ngày ★{0}","cmpStreak":"Chuỗi {0} ngày","keepAccountBtn":"Chỉ giữ tài khoản Google","keepDeviceBtn":"Chỉ giữ dữ liệu trình duyệt","keepAccountConfirm":"Chạm lại để xóa vĩnh viễn dữ liệu trình duyệt","keepDeviceConfirm":"Chạm lại để xóa vĩnh viễn dữ liệu Google cũ","keepAccountWarn":"Sẽ xóa vĩnh viễn dữ liệu trình duyệt và điểm xếp hạng của khách. Không thể hoàn tác.","keepDeviceWarn":"Sẽ xóa vĩnh viễn toàn bộ tiến trình, điểm xếp hạng và Thử thách ngày của tài khoản Google cũ rồi thay bằng dữ liệu trình duyệt. Không thể hoàn tác.","deletingOld":"Đang áp dụng & xóa bản cũ…","mergeCancel":"Để sau","mergeAccept":"Gộp tiến trình","merging":"Đang gộp…","back":"Quay lại","welcomeTitle":"Lưu đám mây","welcomeSub":"Đăng nhập để lưu màn cao nhất ở mỗi chế độ và chơi tiếp trên thiết bị khác.","googleBtn":"Đăng nhập bằng Google","or":"HOẶC","emailEntry":"Tiếp tục bằng Email","emailTitle":"Tiếp tục bằng Email","emailSub":"Nhập email của bạn để nhận mã đăng nhập 6 chữ số.","emailPlaceholder":"name@example.com","sendCode":"Gửi mã 6 chữ số","sending":"Đang gửi…","haveCode":"Đã có mã 6 chữ số?","codeTitle":"Nhập mã xác minh","codeSub":"Chúng tôi đã gửi mã 6 chữ số tới {0}","codePlaceholder":"000000","verifyBtn":"Xác minh & Đăng nhập","verifying":"Đang xác minh…","changeEmail":"Đổi email","resend":"Gửi lại mã","resendWait":"Gửi lại sau {0} giây","sameMethodTip":"Mẹo: Dùng cùng một phương thức đăng nhập trên mỗi thiết bị.","accTitle":"Đồng bộ đám mây đang bật","accSub":"Màn cao nhất ở mỗi chế độ sẽ tự động gộp.","tagGoogle":"Google","tagEmail":"Email","levelsLine":"Cổ điển Lv.{0} · Utopia Lv.{1} · Thùng rác Lv.{2}","errMailBusy":"Mã email tạm thời không khả dụng. Hãy chơi với tư cách khách hoặc thử lại sau.","signOut":"Đăng xuất","keepLocal":"Khi đăng xuất, dữ liệu trên trình duyệt sẽ được xóa sạch (bản lưu đám mây vẫn an toàn).","resumeTitle":"Lưu tiến trình của thiết bị này?","resumeSub":"Thao tác này sẽ lưu tiến trình vào tài khoản và giữ màn cao nhất ở mỗi chế độ.","resumeAccept":"Lưu tiến trình","signingOut":"Đang đăng xuất…","deleteCloud":"Xóa dữ liệu đám mây","deleteConfirm":"Chạm lại lần nữa để xóa vĩnh viễn bản lưu đám mây","deletingCloud":"Đang xóa…","errTabChanged":"Tài khoản đã thay đổi ở thẻ khác. Đã hủy thao tác.","errEmail":"Vui lòng nhập địa chỉ email hợp lệ.","errCode":"Nhập mã 6 chữ số từ email của bạn.","errExpired":"Mã đã hết hạn. Chạm Gửi lại để nhận mã mới.","errAttempts":"Nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới.","errRate":"Quá nhiều yêu cầu hôm nay. Vui lòng thử lại sau.","errCooldown":"Vui lòng đợi {0} giây trước khi yêu cầu mã khác.","errGoogleOff":"Đăng nhập Google chưa được bật trên tên miền này.","errMailOff":"Dịch vụ xác minh email đang được cấu hình. Hãy thử đăng nhập Google hoặc thử lại sau.","errPreview":"Tính năng đăng nhập chạy trên bản web trực tuyến.","errNetwork":"Không thể kết nối lúc này. Tiến trình của bạn vẫn an toàn trên trình duyệt này."},
     en:{
       barGuest:'Continue on any device',
       barSignIn:'Sign in',
@@ -6645,6 +6645,23 @@ progress.ready.then(x=>{
       close:'Close',
       mergeTitle:'Merge game progress?',
       mergeSub:'You have progress here and in the cloud. Keep the highest level in each mode.',
+      chooseTitle:'Choose which save to keep',
+      chooseSub:'Two different saves were found. Merge them, or keep one and permanently delete the other (including leaderboard scores & Daily Challenge).',
+      cmpDevice:'This browser',
+      cmpAccount:'Google account',
+      cmpEmpty:'No progress yet',
+      cmpClassic:'Classic Lv.{0}',
+      cmpUtopia:'Utopia Lv.{0}',
+      cmpBin:'Bin {0}',
+      cmpDaily:'Daily ★{0}',
+      cmpStreak:'{0}-day streak',
+      keepAccountBtn:'Keep Google account only',
+      keepDeviceBtn:'Keep browser data only',
+      keepAccountConfirm:'Tap again to permanently delete browser data',
+      keepDeviceConfirm:'Tap again to permanently delete old Google data',
+      keepAccountWarn:'This permanently deletes the browser guest save and leaderboard scores. Cannot be undone.',
+      keepDeviceWarn:'This permanently deletes all progress, leaderboard scores, and Daily Challenge data from the old Google account and replaces it with browser data. Cannot be undone.',
+      deletingOld:'Applying & deleting old save…',
       mergeCancel:'Not now',
       mergeAccept:'Merge progress',
       merging:'Merging…',
@@ -8340,13 +8357,32 @@ progress.ready.then(x=>{
   let wipingForLogout=false;
 
   let resumeDevice=false;
-  function askMerge(resume=false){
-    if(mergeAnswer)return Promise.resolve(false);
-    resumeDevice=resume;
+  let mergeArmed=''; // '' | 'account' | 'device'
+  let mergeCmpDevice=null;
+  let mergeCmpAccount=null;
+
+  function summarizeSaveForCard(save){
+    const s=sanitizeSave(save);
+    if(!s)return {empty:true,classic:1,utopia:1,bin:0,dailyStars:0,streak:0};
+    const classic=Math.max(s.classic.frontier||1,(s.rank.main||0)+1);
+    const utopia=Math.max(s.utopia.frontier||1,1);
+    const bin=Math.max(s.bin.cleared||0,s.rank.bin||0);
+    const dailyStars=s.daily&&s.daily.stars?s.daily.stars:0;
+    const streak=s.daily&&s.daily.streak?s.daily.streak:0;
+    const empty=!progressSignature(s)&&classic<=1&&utopia<=1&&bin<=0&&dailyStars<=0&&streak<=0;
+    return {empty,classic,utopia,bin,dailyStars,streak};
+  }
+
+  function askMerge(resume=false,deviceSave=null,accountSave=null){
+    if(mergeAnswer)return Promise.resolve('cancel');
+    resumeDevice=Boolean(resume);
+    mergeArmed='';
+    mergeCmpDevice=deviceSave;
+    mergeCmpAccount=accountSave;
     ensureModal();
     return new Promise(resolve=>{
       mergeAnswer=resolve;
-      trackAuth('ob_auth_merge_show');
+      trackAuth('ob_auth_merge_show',{mode:resumeDevice?'resume':'choose3'});
       view='merge';
       setNotice('',false);
       paintDialog();
@@ -8355,19 +8391,30 @@ progress.ready.then(x=>{
     });
   }
 
-  function answerMerge(accept){
+  function answerMerge(choice){
     if(!mergeAnswer)return;
+    const norm=(choice==='merge'||choice==='account'||choice==='device'||choice==='cancel')
+      ?choice
+      :(choice===true?'merge':'cancel');
     const resolve=mergeAnswer;
     mergeAnswer=null;
-    trackAuth('ob_auth_merge_choice',{choice:accept?'merge':'cancel'});
-    if(accept){
-      ui.mergeYes.disabled=ui.mergeNo.disabled=true;
-      ui.mergeYes.textContent=tr('merging');
+    mergeArmed='';
+    trackAuth('ob_auth_merge_choice',{choice:norm});
+    if(norm!=='cancel'){
+      ui.mergeYes.disabled=ui.mergeNo.disabled=ui.mergeAccount.disabled=ui.mergeDevice.disabled=true;
+      if(norm==='merge'){
+        ui.mergeYes.textContent=tr('merging');
+      }else if(norm==='account'){
+        ui.mergeAccount.textContent=tr('deletingOld');
+      }else if(norm==='device'){
+        ui.mergeDevice.textContent=tr('deletingOld');
+      }
+      setNotice(norm==='merge'?'':tr('deletingOld'),false);
     }else{
       ui.codeIn.value='';
       if(dlg.open&&view==='merge')dlg.close();
     }
-    resolve(accept);
+    resolve(norm);
   }
 
   function releaseRankGateIfConfirmed(){
@@ -8538,16 +8585,8 @@ progress.ready.then(x=>{
         // A sign-in can expose a separate SDK device save. Ask before either
         // resolving that conflict or installing a cloud save on this browser.
         let approved=false;
-        const allowMerge=async(device,cloud)=>{
-          const resume=localOnly&&Boolean(progressSignature(localSave));
-          if(isAccountSwitch||approved||(!resume&&(!justSignedIn||!needsMergePrompt(device,cloud))))return true;
-          if(resume&&!fromLogin&&!manual){
-            pausedGoogleMerge=snapSession.memberId;
-            syncDirty=false;syncState='pending';renderBar();return false;
-          }
-          const accepted=await askMerge(resume);
-          if(!stillSameSession())return false;
-          if(accepted){approved=true;pausedGoogleMerge='';return true}
+        let chosenMode=''; // '' | 'merge' | 'account' | 'device'
+        const cancelSignIn=async()=>{
           pausedGoogleMerge=snapSession.memberId;
           syncDirty=false;syncState='pending';renderBar();
           if(fromLogin){
@@ -8569,9 +8608,44 @@ progress.ready.then(x=>{
           }
           return false;
         };
-        if(localOnly&&(!await allowMerge(localSave,null)||!stillSameSession()))return false;
+        const askChoice=async(resume,device,cloud)=>{
+          if(resume&&!fromLogin&&!manual){
+            pausedGoogleMerge=snapSession.memberId;
+            syncDirty=false;syncState='pending';renderBar();return 'cancel';
+          }
+          const picked=await askMerge(resume,device,cloud);
+          if(!stillSameSession())return 'cancel';
+          if(picked==='cancel'){
+            await cancelSignIn();
+            return 'cancel';
+          }
+          approved=true;
+          chosenMode=resume?'merge':picked;
+          pausedGoogleMerge='';
+          return chosenMode;
+        };
+        const callForceReplaceClaim=async()=>{
+          const resp=await fetch('/c3ir/ouchmain/claim',{
+            method:'POST',
+            credentials:'same-origin',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({keep:'device',replace:true})
+          });
+          if(!resp.ok)throw new Error('claim_replace_'+resp.status);
+          if(resp.headers&&resp.headers.get('x-xoci')&&window._wygldfc&&typeof window._wygldfc.dropToken==='function'){
+            window._wygldfc.dropToken();
+          }
+          try{await resp.json();}catch(ignore){}
+        };
+
+        if(localOnly&&Boolean(progressSignature(localSave))){
+          const resPick=await askChoice(true,localSave,null);
+          if(resPick==='cancel'||!stillSameSession())return false;
+        }
+        let deviceSnap=localSave;
         let merged=localSave;
         let hadConflict=false;
+        let hadServerConflict=false;
         let conflictAccountSave=null;
         try{
           const cachedConflict=sessionStorage.getItem(CONFLICT_STASH);
@@ -8579,13 +8653,24 @@ progress.ready.then(x=>{
             const parsedC=JSON.parse(cachedConflict);
             if(parsedC&&parsedC.memberId===snapSession.memberId){
               hadConflict=true;
+              hadServerConflict=Boolean(parsedC.hadServerConflict);
               conflictAccountSave=parsedC.account||null;
-              if(!isAccountSwitch&&parsedC.merged)merged=mergeSaves(merged,parsedC.merged);
+              const cachedMode=parsedC.mode==='account'||parsedC.mode==='device'||parsedC.mode==='merge'?parsedC.mode:'';
+              if(!isAccountSwitch){
+                if(cachedMode==='account'||cachedMode==='device'){
+                  chosenMode=cachedMode;
+                  approved=true;
+                  if(cachedMode==='device'&&parsedC.device)deviceSnap=parsedC.device;
+                }else{
+                  if(parsedC.device)deviceSnap=mergeSaves(deviceSnap,parsedC.device);
+                  if(parsedC.merged)merged=mergeSaves(merged,parsedC.merged);
+                }
+              }
             }
           }
         }catch(ignore){}
 
-        if((justSignedIn||isAccountSwitch)&&typeof window._wygldfc.claim==='function'){
+        if((justSignedIn||isAccountSwitch)&&!chosenMode&&typeof window._wygldfc.claim==='function'){
           try{
             const cl=await window._wygldfc.claim('ouchmain');
             if(!stillSameSession())return false;
@@ -8593,21 +8678,50 @@ progress.ready.then(x=>{
               hadConflict=true;
             }else if(cl&&cl.conflict){
               hadConflict=true;
+              hadServerConflict=true;
               conflictAccountSave=(cl.conflict.account&&cl.conflict.account.value)||null;
+              const serverDeviceVal=(cl.conflict.device&&cl.conflict.device.value)||null;
               if(!isAccountSwitch){
-                if(cl.conflict.device&&cl.conflict.device.value)merged=mergeSaves(merged,cl.conflict.device.value);
-                if(!await allowMerge(merged,conflictAccountSave)||!stillSameSession())return false;
-                if(conflictAccountSave)merged=mergeSaves(merged,conflictAccountSave);
+                if(serverDeviceVal)deviceSnap=mergeSaves(deviceSnap,serverDeviceVal);
+                merged=deviceSnap;
+                let pick='merge';
+                if(!approved){
+                  pick=await askChoice(false,deviceSnap,conflictAccountSave);
+                  if(pick==='cancel'||!stillSameSession())return false;
+                }else{
+                  pick=chosenMode||'merge';
+                }
+                try{
+                  sessionStorage.setItem(CONFLICT_STASH,JSON.stringify({
+                    memberId:snapSession.memberId,
+                    mode:pick,
+                    hadServerConflict:true,
+                    device:pick==='account'?null:deviceSnap,
+                    account:pick==='device'?null:conflictAccountSave,
+                    merged:pick==='merge'?mergeSaves(deviceSnap,conflictAccountSave):null
+                  }));
+                }catch(ignore){}
+                await window._wygldfc.claim('ouchmain',pick);
+                if(!stillSameSession())return false;
+                if(pick==='account'||pick==='device'){
+                  try{if(window._wygldfc&&typeof window._wygldfc.resetSession==='function')window._wygldfc.resetSession();}catch(ignore){}
+                }else if(conflictAccountSave){
+                  merged=mergeSaves(deviceSnap,conflictAccountSave);
+                }
+              }else{
+                try{
+                  sessionStorage.setItem(CONFLICT_STASH,JSON.stringify({
+                    memberId:snapSession.memberId,
+                    mode:'account',
+                    hadServerConflict:true,
+                    device:null,
+                    account:conflictAccountSave,
+                    merged:null
+                  }));
+                }catch(ignore){}
+                await window._wygldfc.claim('ouchmain','account');
+                if(!stillSameSession())return false;
               }
-              try{
-                sessionStorage.setItem(CONFLICT_STASH,JSON.stringify({
-                  memberId:snapSession.memberId,
-                  account:conflictAccountSave,
-                  merged:isAccountSwitch?null:merged
-                }));
-              }catch(ignore){}
-              await window._wygldfc.claim('ouchmain',isAccountSwitch?'account':'merge');
-              if(!stillSameSession())return false;
             }
           }catch(err){
             syncDirty=true;syncState='pending';renderBar();return false;
@@ -8615,13 +8729,52 @@ progress.ready.then(x=>{
         }
 
         let remote=null;
-        try{
-          remote=await window._wygldfc.load('ouchmain');
-        }catch(err){
-          syncDirty=true;syncState='pending';renderBar();return false;
+        if(chosenMode!=='device'){
+          try{
+            remote=await window._wygldfc.load('ouchmain');
+          }catch(err){
+            syncDirty=true;syncState='pending';renderBar();return false;
+          }
+          if(!stillSameSession())return false;
         }
-        if(!stillSameSession())return false;
-        if(!await allowMerge(merged,remote)||!stillSameSession())return false;
+
+        if(!isAccountSwitch&&!approved&&!localOnly&&justSignedIn&&needsMergePrompt(merged,remote)){
+          const pick=await askChoice(false,deviceSnap,remote);
+          if(pick==='cancel'||!stillSameSession())return false;
+          if(pick==='device'){
+            try{
+              sessionStorage.setItem(CONFLICT_STASH,JSON.stringify({
+                memberId:snapSession.memberId,
+                mode:'device',
+                hadServerConflict:false,
+                device:deviceSnap,
+                account:null,
+                merged:null
+              }));
+              await callForceReplaceClaim();
+              if(!stillSameSession())return false;
+              try{if(window._wygldfc&&typeof window._wygldfc.resetSession==='function')window._wygldfc.resetSession();}catch(ignore){}
+            }catch(err){
+              try{sessionStorage.removeItem(CONFLICT_STASH);}catch(ignore){}
+              syncDirty=true;syncState='pending';renderBar();return false;
+            }
+            remote=null;
+          }else if(pick==='account'){
+            try{
+              sessionStorage.setItem(CONFLICT_STASH,JSON.stringify({
+                memberId:snapSession.memberId,
+                mode:'account',
+                hadServerConflict:false,
+                device:null,
+                account:remote,
+                merged:null
+              }));
+              if(window._wygldfc&&typeof window._wygldfc.resetSession==='function')window._wygldfc.resetSession();
+            }catch(ignore){}
+          }else{
+            merged=mergeSaves(deviceSnap,remote);
+          }
+        }
         pausedGoogleMerge='';
 
         if(fromLogin)trackAuth('ob_auth_login_ok',{provider:'google'});
@@ -8667,6 +8820,53 @@ progress.ready.then(x=>{
           releaseRankGateIfConfirmed();
           renderBar();
           return !switchQueued;
+        }
+
+        if(chosenMode==='account'){
+          const cleanCloud=mergeSaves(
+            remote&&typeof remote==='object'?remote:null,
+            conflictAccountSave&&typeof conflictAccountSave==='object'?conflictAccountSave:null
+          )||sanitizeSave({});
+          const wiped=await stashAndResetForAccountSwitch('',snapSession.memberId,stillSameSession);
+          if(!wiped||!stillSameSession())return false;
+          const appliedAcc=await applyMergedSaveToLocal(cleanCloud,{reset:true,identitySynced:true,guard:stillSameSession});
+          if(!appliedAcc||!stillSameSession())return false;
+          lsSet(OWNER_KEY,snapSession.memberId);
+          try{sessionStorage.removeItem(CONFLICT_STASH)}catch(ignore){}
+          pendingGfs=null;
+          await syncWorldSave({isReset:true,guard:stillSameSession});
+          if(!stillSameSession())return false;
+          syncRetryCount=0;
+          syncState='ok';
+          releaseRankGateIfConfirmed();
+          renderBar();
+          return true;
+        }
+
+        if(chosenMode==='device'){
+          const pureDevice=sanitizeSave(deviceSnap||localSave||{});
+          const appliedDev=await applyMergedSaveToLocal(pureDevice,{reset:true,identitySynced:true,guard:stillSameSession});
+          if(!appliedDev||!stillSameSession())return false;
+          lsSet(OWNER_KEY,snapSession.memberId);
+          let devQueued=false;
+          try{
+            await window._wygldfc.save('ouchmain',pureDevice);
+            if(!stillSameSession())return false;
+            clearOwnerStash(snapSession.memberId);
+            try{sessionStorage.removeItem(CONFLICT_STASH)}catch(ignore){}
+          }catch(err){
+            if(!stillSameSession())return false;
+            if(err&&err.queued){devQueued=true;pendingGfs={key:String(err.key||'queued'),memberId:snapSession.memberId,epoch:snapEpoch};}
+            else{syncDirty=true;syncState='pending';releaseRankGateIfConfirmed();renderBar();return false;}
+          }
+          await syncWorldSave({isReset:false,guard:stillSameSession});
+          if(!stillSameSession())return false;
+          if(!devQueued)pendingGfs=null;
+          syncRetryCount=0;
+          syncState=devQueued?'pending':'ok';
+          releaseRankGateIfConfirmed();
+          renderBar();
+          return !devQueued;
         }
 
         if(stashedForMe)merged=mergeSaves(merged,stashedForMe);
@@ -8959,8 +9159,35 @@ progress.ready.then(x=>{
     },20);
   }
 
+  function ensureConflictStyle(){
+    if(document.getElementById('ob-conflict-style'))return;
+    const st=document.createElement('style');
+    st.id='ob-conflict-style';
+    st.textContent=
+      '#obAuthDlg:has(.oa-pane-merge:not(.is-resume):not([hidden])){width:min(94vw,436px)}'+
+      '#obAuthDlg .oa-pane-merge:not(.is-resume){display:flex;flex-direction:column;gap:9px;margin-top:14px}'+
+      '#obAuthDlg .oa-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px;text-align:left}'+
+      '#obAuthDlg .oa-cmp-card{background:#fff;border:1.5px solid #18395135;border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}'+
+      '#obAuthDlg .oa-cmp-card.is-device{border-color:#22508050;background:#f4f9ff}'+
+      '#obAuthDlg .oa-cmp-card.is-account{border-color:#2a7d6d50;background:#f3fbf8}'+
+      '#obAuthDlg .oa-cmp-hd{font:700 12px/1.2 system-ui,sans-serif;color:#17384c;text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px;overflow-wrap:anywhere}'+
+      '#obAuthDlg .oa-cmp-line{font:600 12.5px/1.3 system-ui,sans-serif;color:#345266;overflow-wrap:anywhere}'+
+      '#obAuthDlg .oa-cmp-empty{font:500 12.5px/1.3 system-ui,sans-serif;color:#667f8f;font-style:italic}'+
+      '#obAuthDlg .oa-merge-choice{width:100%;min-height:44px;padding:9px 12px;border-radius:999px;background:#fff;color:#17384c;border:2px solid #183951;box-shadow:0 2px #183951;font:700 14.5px/1.2 Fredoka,system-ui,sans-serif;transition:background .12s,color .12s,border-color .12s}'+
+      '#obAuthDlg .oa-merge-choice:hover:enabled{background:#fff8e5}'+
+      '#obAuthDlg .oa-merge-choice:active:enabled{transform:translateY(1px);box-shadow:0 1px #183951}'+
+      '#obAuthDlg .oa-merge-choice.is-armed{background:#ba3826;color:#fff;border-color:#7d2115;box-shadow:0 2px #7d2115}'+
+      '#obAuthDlg .oa-merge-choice.is-armed:hover:enabled{background:#a52f1e}'+
+      '#obAuthDlg .oa-pane-merge:not(.is-resume) .oa-merge-no{background:none;border:0;box-shadow:none;min-height:36px;padding:4px 8px;color:#426072;font:600 13.5px/1.2 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}'+
+      '#obAuthDlg .oa-pane-merge:not(.is-resume) .oa-merge-no:hover:enabled{color:#17384c}'+
+      '#obAuthDlg .oa-pane-merge.is-resume .oa-cmp,#obAuthDlg .oa-pane-merge.is-resume .oa-merge-choice{display:none!important}'+
+      '@media(max-width:360px){#obAuthDlg .oa-cmp{grid-template-columns:1fr}}';
+    document.head.appendChild(st);
+  }
+
   function ensureModal(){
     if(dlg)return dlg;
+    ensureConflictStyle();
     const ensure=window.obEnsureDialog||(d=>d);
     dlg=ensure(document.createElement('dialog'));
     dlg.id='obAuthDlg';
@@ -8973,8 +9200,14 @@ progress.ready.then(x=>{
       '<h2 id="oaTitle" class="oa-title" tabindex="-1"></h2>'+
       '<div id="oaSub" class="oa-sub"></div>'+
       '<div class="oa-pane-merge oa-actions" hidden>'+
-        '<button type="button" class="oa-ghost oa-merge-no"></button>'+
+        '<div class="oa-cmp">'+
+          '<div class="oa-cmp-card is-device"><div class="oa-cmp-hd oa-cmp-dev-hd"></div><div class="oa-cmp-body oa-cmp-dev-body"></div></div>'+
+          '<div class="oa-cmp-card is-account"><div class="oa-cmp-hd oa-cmp-acc-hd"></div><div class="oa-cmp-body oa-cmp-acc-body"></div></div>'+
+        '</div>'+
         '<button type="button" class="oa-primary oa-merge-yes"></button>'+
+        '<button type="button" class="oa-merge-choice oa-merge-account"></button>'+
+        '<button type="button" class="oa-merge-choice oa-merge-device"></button>'+
+        '<button type="button" class="oa-ghost oa-merge-no"></button>'+
       '</div>'+
       '<div class="oa-pane-welcome">'+
         '<button type="button" class="oa-google">'+GOOGLE_SVG+'<span></span></button>'+
@@ -9015,8 +9248,15 @@ progress.ready.then(x=>{
       title:q('.oa-title'),
       sub:q('.oa-sub'),
       pMerge:q('.oa-pane-merge'),
+      cmpWrap:q('.oa-cmp'),
+      cmpDevHd:q('.oa-cmp-dev-hd'),
+      cmpDevBody:q('.oa-cmp-dev-body'),
+      cmpAccHd:q('.oa-cmp-acc-hd'),
+      cmpAccBody:q('.oa-cmp-acc-body'),
       mergeNo:q('.oa-merge-no'),
       mergeYes:q('.oa-merge-yes'),
+      mergeAccount:q('.oa-merge-account'),
+      mergeDevice:q('.oa-merge-device'),
       pWelcome:q('.oa-pane-welcome'),
       googleBtn:q('.oa-google'),
       googleTxt:q('.oa-google span'),
@@ -9043,8 +9283,31 @@ progress.ready.then(x=>{
     };
 
     ui.close.onclick=()=>dlg.close();
-    ui.mergeNo.onclick=()=>answerMerge(false);
-    ui.mergeYes.onclick=()=>answerMerge(true);
+    ui.mergeNo.onclick=()=>answerMerge('cancel');
+    ui.mergeYes.onclick=()=>{
+      mergeArmed='';
+      answerMerge('merge');
+    };
+    ui.mergeAccount.onclick=()=>{
+      if(!mergeAnswer)return;
+      if(mergeArmed!=='account'){
+        mergeArmed='account';
+        setNotice(tr('keepAccountWarn'),true);
+        paintDialog();
+        return;
+      }
+      answerMerge('account');
+    };
+    ui.mergeDevice.onclick=()=>{
+      if(!mergeAnswer)return;
+      if(mergeArmed!=='device'){
+        mergeArmed='device';
+        setNotice(tr('keepDeviceWarn'),true);
+        paintDialog();
+        return;
+      }
+      answerMerge('device');
+    };
     ui.back.onclick=()=>{
       setNotice('',false);
       disarmDelete();
@@ -9564,11 +9827,48 @@ progress.ready.then(x=>{
     ui.pAccount.hidden=view!=='account';
 
     if(view==='merge'){
-      ui.title.textContent=tr(resumeDevice?'resumeTitle':'mergeTitle');
-      ui.sub.textContent=tr(resumeDevice?'resumeSub':'mergeSub');
+      const isRes=Boolean(resumeDevice);
+      ui.pMerge.classList.toggle('is-resume',isRes);
+      ui.title.textContent=tr(isRes?'resumeTitle':'chooseTitle');
+      ui.sub.textContent=tr(isRes?'resumeSub':'chooseSub');
+      if(!isRes){
+        const fillCard=(el,save)=>{
+          const info=summarizeSaveForCard(save);
+          el.textContent='';
+          if(info.empty){
+            const d=document.createElement('div');
+            d.className='oa-cmp-empty';
+            d.textContent=tr('cmpEmpty');
+            el.appendChild(d);
+            return;
+          }
+          const lines=[
+            tr('cmpClassic',info.classic),
+            tr('cmpUtopia',info.utopia),
+            tr('cmpBin',info.bin)
+          ];
+          if(info.dailyStars>0)lines.push(tr('cmpDaily',info.dailyStars));
+          if(info.streak>0)lines.push(tr('cmpStreak',info.streak));
+          for(const txt of lines){
+            const row=document.createElement('div');
+            row.className='oa-cmp-line';
+            row.textContent=txt;
+            el.appendChild(row);
+          }
+        };
+        ui.cmpDevHd.textContent=tr('cmpDevice');
+        ui.cmpAccHd.textContent=tr('cmpAccount');
+        fillCard(ui.cmpDevBody,mergeCmpDevice);
+        fillCard(ui.cmpAccBody,mergeCmpAccount);
+      }
+      const busy=!mergeAnswer;
+      ui.mergeYes.textContent=busy?tr('merging'):tr(isRes?'resumeAccept':'mergeAccept');
+      ui.mergeAccount.textContent=mergeArmed==='account'?tr('keepAccountConfirm'):tr('keepAccountBtn');
+      ui.mergeDevice.textContent=mergeArmed==='device'?tr('keepDeviceConfirm'):tr('keepDeviceBtn');
+      ui.mergeAccount.classList.toggle('is-armed',mergeArmed==='account');
+      ui.mergeDevice.classList.toggle('is-armed',mergeArmed==='device');
       ui.mergeNo.textContent=tr('mergeCancel');
-      ui.mergeYes.textContent=mergeAnswer?tr(resumeDevice?'resumeAccept':'mergeAccept'):tr('merging');
-      ui.mergeNo.disabled=ui.mergeYes.disabled=!mergeAnswer;
+      ui.mergeNo.disabled=ui.mergeYes.disabled=ui.mergeAccount.disabled=ui.mergeDevice.disabled=busy;
       ui.tip.textContent='';
     }else if(view==='welcome'){
       ui.title.textContent=tr('welcomeTitle');

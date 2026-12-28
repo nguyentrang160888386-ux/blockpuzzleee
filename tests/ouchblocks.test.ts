@@ -726,3 +726,101 @@ test('Audio leak fixes, Bin sound mix rebalance, loadOuchVoices retry, and adapt
   assert.equal(transformHostScript(host), host);
 });
 
+test('LocalOuchApiStore device mode fully deletes old Google saves, scores, and tallies before replacing', async () => {
+  const { LocalOuchApiStore } = await import('../src/lib/ouch-api.ts');
+  const store = new LocalOuchApiStore();
+  const acc = 'fb-acc-1111111111111111';
+  const guest = 'guest-2222222222222222';
+
+  store.markFirebaseId(acc);
+  store.setName(acc, 'OldGoogle');
+  store.setSave(acc, 'ouchmain', { classic: { frontier: 99 } });
+  store.setSave(acc, 'ouchworld', { heap: { count: 40 } });
+  store.submitScore(acc, 'ouchmain', 'main', 98);
+  store.submitScore(acc, 'ouchmain', 'bin', 44);
+  store.pickTally(acc, 'ouchmain', 'all', 'rating', '5');
+
+  store.setName(guest, 'NewGuest');
+  store.setSave(guest, 'ouchmain', { classic: { frontier: 7 } });
+  store.submitScore(guest, 'ouchmain', 'main', 6);
+  store.pickTally(guest, 'ouchmain', 'all', 'rating', '4');
+
+  const keptName = store.mergeGuestPlayer(guest, acc, 'device', 'FallbackGoogle');
+  assert.equal(keptName, 'NewGuest');
+  assert.equal(store.getName(acc), 'NewGuest');
+  assert.equal(store.getName(guest), '');
+  assert.deepEqual(store.getSave(acc, 'ouchmain'), { classic: { frontier: 7 } });
+  assert.equal(store.getSave(acc, 'ouchworld'), null, 'account-only ouchworld save must be deleted');
+  assert.equal(store.getSave(guest, 'ouchmain'), null, 'guest save must be deleted');
+  assert.equal(store.getPlayerScore(acc, 'ouchmain', 'main')?.score, 6);
+  assert.equal(store.getPlayerScore(acc, 'ouchmain', 'bin'), null, 'account-only bin score must be deleted');
+  assert.equal(store.getPlayerScore(guest, 'ouchmain', 'main'), null, 'guest score must be deleted');
+  assert.equal(store.getTally(acc, 'ouchmain', 'all', 'rating').mine, '4');
+  assert.equal(store.getTally(guest, 'ouchmain', 'all', 'rating').mine, null);
+
+  // Also test force-replace with empty guestPlayerId wipes old account cleanly
+  store.setSave(acc, 'ouchmain', { classic: { frontier: 55 } });
+  store.submitScore(acc, 'ouchmain', 'main', 54);
+  store.pickTally(acc, 'ouchmain', 'all', 'rating', '5');
+  store.mergeGuestPlayer('', acc, 'device', 'FreshGoogle');
+  assert.equal(store.getSave(acc, 'ouchmain'), null);
+  assert.equal(store.getPlayerScore(acc, 'ouchmain', 'main'), null);
+  assert.equal(store.getTally(acc, 'ouchmain', 'all', 'rating').mine, null);
+  assert.equal(store.getName(acc), 'FreshGoogle');
+});
+
+test('DailyChallengeStore device mode replaces old Google daily row and wipes when guestUid is empty', async () => {
+  const { DailyChallengeStore } = await import('../src/lib/daily.ts');
+  const now = Date.UTC(2026, 11, 27, 10, 0, 0);
+  const daily = new DailyChallengeStore();
+  const acc = 'fb-acc-daily-11111111';
+  const guest = 'guest-daily-22222222';
+
+  const accPlayer = daily.getOrCreatePlayer(acc, now);
+  accPlayer.name = 'OldDaily';
+  accPlayer.stars = 3;
+  accPlayer.streak = 9;
+
+  const guestPlayer = daily.getOrCreatePlayer(guest, now);
+  guestPlayer.name = 'GuestDaily';
+  guestPlayer.stars = 1;
+  guestPlayer.streak = 2;
+
+  assert.equal(daily.mergeGuestPlayer(guest, acc, 'Fallback', now, 'device'), true);
+  assert.equal(daily.getMergeSummary(guest, now), null, 'guest daily player must be deleted');
+  const replaced = daily.getMergeSummary(acc, now);
+  assert.ok(replaced);
+  assert.equal(replaced.stars, 1);
+  assert.equal(replaced.streak, 2);
+
+  // Empty guestUid still wipes old account daily data
+  assert.equal(daily.mergeGuestPlayer('', acc, 'Fallback', now, 'device'), true);
+  assert.equal(daily.getMergeSummary(acc, now), null);
+});
+
+test('Host client implements 3-way conflict choice dialog with confirm guards and replace:true', async () => {
+  const fs = await import('node:fs');
+  const host = fs.readFileSync('public/r6lf/3b5dbbea88a7.js', 'utf8');
+  for (const needle of [
+    'ob-conflict-style',
+    'oa-cmp',
+    'oa-merge-account',
+    'oa-merge-device',
+    'oa-merge-yes',
+    'oa-merge-no',
+    "replace:true",
+    "chosenMode==='account'",
+    "chosenMode==='device'",
+    'clearOwnerStash(snapSession.memberId);',
+    'keepAccountConfirm',
+    'keepDeviceConfirm',
+    'Chỉ giữ tài khoản Google',
+    'Chỉ giữ dữ liệu trình duyệt',
+    'Gộp tiến trình',
+  ]) {
+    assert.ok(host.includes(needle), `Missing 3-way conflict needle: ${needle}`);
+  }
+  assert.equal(transformHostScript(host), host);
+});
+
+

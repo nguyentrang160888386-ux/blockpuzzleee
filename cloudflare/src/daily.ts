@@ -813,10 +813,99 @@ export async function mergeDailyGuestIntoAccount(
   guestUid: string,
   accountUid: string,
   preferredName = '',
-  nowMs = Date.now()
+  nowMs = Date.now(),
+  mode: 'merge' | 'device' = 'merge'
 ): Promise<{ merged: boolean; day: string }> {
   const today = getUtcDayId(nowMs);
-  if (!guestUid || !accountUid || guestUid === accountUid) {
+  if (!accountUid) {
+    return { merged: false, day: today };
+  }
+
+  if (mode === 'device') {
+    if (!guestUid || guestUid === accountUid) {
+      await deleteDailyPlayerData(db, accountUid, nowMs);
+      return { merged: true, day: today };
+    }
+    const guestRaw = await db
+      .prepare('SELECT * FROM daily_players WHERE uid = ?')
+      .bind(guestUid)
+      .first<DailyPlayerRow>();
+    // Clear old account daily records completely before transferring guest daily data
+    await deleteDailyPlayerData(db, accountUid, nowMs);
+    await db
+      .prepare('UPDATE daily_runs SET uid = ? WHERE uid = ?')
+      .bind(accountUid, guestUid)
+      .run()
+      .catch(() => {});
+    if (!guestRaw) {
+      return { merged: true, day: today };
+    }
+    const guest = rollDailyRow(guestRaw, today);
+    const accRef = (await sha1Hex(`ref:${accountUid}`)).slice(0, 18);
+    const pickName =
+      (guest.name && guest.name !== 'Player' ? guest.name : '') ||
+      (preferredName && preferredName !== 'Player' ? preferredName : '') ||
+      'Player';
+    const keepInvite =
+      guestRaw.day === today && guestRaw.invite
+        ? guestRaw.invite
+        : (await sha1Hex(`inv:${accountUid}:${today}`)).slice(0, 18);
+    await db.batch([
+      db.prepare('DELETE FROM daily_players WHERE uid = ?').bind(guestUid),
+      db
+        .prepare(
+          `INSERT INTO daily_players
+           (uid, ref, name, invite, streak, last_move_date, week_mask, last_week_date, day, settled, stars, ms, assisted, helped, pal, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(
+          accountUid,
+          accRef,
+          pickName,
+          keepInvite,
+          guest.streak,
+          guest.last_move_date,
+          guest.week_mask,
+          today,
+          today,
+          guest.settled,
+          guest.stars,
+          guest.ms,
+          guest.assisted,
+          guest.helped,
+          guest.pal,
+          nowMs
+        ),
+    ]);
+    try {
+      await db.batch([
+        db
+          .prepare('UPDATE daily_helps SET target_uid = ?, target_ref = ?, target_name = ? WHERE target_uid = ?')
+          .bind(accountUid, accRef, pickName, guestUid),
+        db
+          .prepare('UPDATE daily_helps SET helper_uid = ?, helper_ref = ?, helper_name = ? WHERE helper_uid = ?')
+          .bind(accountUid, accRef, pickName, guestUid),
+      ]);
+      const [assistedRow, helpedRow] = await Promise.all([
+        db
+          .prepare('SELECT COUNT(*) AS cnt FROM daily_helps WHERE day = ? AND target_uid = ?')
+          .bind(today, accountUid)
+          .first<{ cnt: number }>(),
+        db
+          .prepare('SELECT COUNT(*) AS cnt FROM daily_helps WHERE day = ? AND helper_uid = ?')
+          .bind(today, accountUid)
+          .first<{ cnt: number }>(),
+      ]);
+      await db
+        .prepare('UPDATE daily_players SET assisted = ?, helped = ? WHERE uid = ? AND day = ?')
+        .bind(Number(assistedRow?.cnt) || 0, Number(helpedRow?.cnt) || 0, accountUid, today)
+        .run();
+    } catch {}
+    await purgeEdgeKeys([`daily-board/${today}`]);
+    return { merged: true, day: today };
+  }
+
+  if (!guestUid || guestUid === accountUid) {
     return { merged: false, day: today };
   }
 

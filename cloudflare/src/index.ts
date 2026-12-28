@@ -877,6 +877,10 @@ async function discardGuestData(
     await deleteDailyPlayerData(db, guestDailyUid);
   }
 
+  if (guestPlayerId) {
+    await deletePlayerTickets(db, guestPlayerId).catch(() => {});
+  }
+
   ctx.waitUntil(purgeEdgeKeys(Array.from(keysToPurge)));
 }
 
@@ -886,40 +890,52 @@ async function mergeGuestIntoAccount(
   guestPlayerId: string,
   guestDailyUid: string,
   mode: 'merge' | 'device',
-  ctx: ExecutionContext
+  ctx: ExecutionContext,
+  forceReplace = false
 ): Promise<void> {
   const accountId = identity.playerId;
   const now = Date.now();
   const keysToPurge = new Set<string>(['stats/top100.json', 'stats/rankings.json']);
 
-  if (guestPlayerId && guestPlayerId !== accountId) {
+  const hasGuestPlayer = Boolean(guestPlayerId && guestPlayerId !== accountId);
+  const shouldWipeAccount = mode === 'device' && (hasGuestPlayer || Boolean(guestDailyUid) || forceReplace);
+
+  if (hasGuestPlayer || shouldWipeAccount) {
     const [guestPlayer, accNameBefore, guestSavesRes, accSavesRes, guestScoresRes, accScoresRes, guestVotesRes, accVotesRes] =
       await Promise.all([
-        db
-          .prepare('SELECT name FROM players WHERE player_id = ? AND firebase_uid IS NULL')
-          .bind(guestPlayerId)
-          .first<{ name: string }>(),
+        hasGuestPlayer
+          ? db
+              .prepare('SELECT name FROM players WHERE player_id = ? AND firebase_uid IS NULL')
+              .bind(guestPlayerId)
+              .first<{ name: string }>()
+          : Promise.resolve(null),
         ensurePlayerRow(db, identity, false),
-        db
-          .prepare('SELECT game, value_json FROM game_saves WHERE player_id = ?')
-          .bind(guestPlayerId)
-          .all<{ game: string; value_json: string }>(),
+        hasGuestPlayer
+          ? db
+              .prepare('SELECT game, value_json FROM game_saves WHERE player_id = ?')
+              .bind(guestPlayerId)
+              .all<{ game: string; value_json: string }>()
+          : Promise.resolve({ results: [] }),
         db
           .prepare('SELECT game, value_json FROM game_saves WHERE player_id = ?')
           .bind(accountId)
           .all<{ game: string; value_json: string }>(),
-        db
-          .prepare('SELECT game, scope, week_id, name, score, updated_at FROM scores WHERE player_id = ?')
-          .bind(guestPlayerId)
-          .all<ScoreRowSummary>(),
+        hasGuestPlayer
+          ? db
+              .prepare('SELECT game, scope, week_id, name, score, updated_at FROM scores WHERE player_id = ?')
+              .bind(guestPlayerId)
+              .all<ScoreRowSummary>()
+          : Promise.resolve({ results: [] }),
         db
           .prepare('SELECT game, scope, week_id, name, score, updated_at FROM scores WHERE player_id = ?')
           .bind(accountId)
           .all<ScoreRowSummary>(),
-        db
-          .prepare('SELECT game, scope, field, choice, updated_at FROM ratings_votes WHERE player_id = ?')
-          .bind(guestPlayerId)
-          .all<{ game: string; scope: string; field: string; choice: string; updated_at: number }>(),
+        hasGuestPlayer
+          ? db
+              .prepare('SELECT game, scope, field, choice, updated_at FROM ratings_votes WHERE player_id = ?')
+              .bind(guestPlayerId)
+              .all<{ game: string; scope: string; field: string; choice: string; updated_at: number }>()
+          : Promise.resolve({ results: [] }),
         db
           .prepare('SELECT game, scope, field, choice FROM ratings_votes WHERE player_id = ?')
           .bind(accountId)
@@ -929,24 +945,54 @@ async function mergeGuestIntoAccount(
     const guestName = sanitizeNickname(guestPlayer?.name || '') || '';
     const canonicalName =
       mode === 'device'
-        ? guestName || accNameBefore || sanitizeNickname(identity.fbUser?.name) || 'Player'
+        ? guestName || sanitizeNickname(identity.fbUser?.name) || 'Player'
         : accNameBefore || guestName || sanitizeNickname(identity.fbUser?.name) || 'Player';
 
-    if (canonicalName && canonicalName !== 'Player' && canonicalName !== accNameBefore) {
+    if (mode === 'device') {
+      const nextName = guestName || sanitizeNickname(identity.fbUser?.name) || '';
+      if (nextName !== accNameBefore) {
+        await db
+          .prepare('UPDATE players SET name = ?, updated_at = ? WHERE player_id = ?')
+          .bind(nextName, now, accountId)
+          .run();
+      }
+    } else if (canonicalName && canonicalName !== 'Player' && canonicalName !== accNameBefore) {
       await db
         .prepare('UPDATE players SET name = ?, updated_at = ? WHERE player_id = ?')
         .bind(canonicalName, now, accountId)
         .run();
     }
 
-    const accSavesByGame = new Map<string, string>();
-    for (const r of accSavesRes.results || []) accSavesByGame.set(r.game, r.value_json);
-
     const stmts: D1PreparedStatement[] = [];
-    for (const gs of guestSavesRes.results || []) {
-      const guestDecoded = await decodeSaveJson(gs.value_json);
-      const accRaw = accSavesByGame.get(gs.game);
-      if (!accRaw) {
+
+    if (mode === 'device') {
+      // Purge edge caches for every score row & rating tally previously owned by the account
+      for (const s of accScoresRes.results || []) {
+        keysToPurge.add(`board/${s.game}/${s.scope}/${s.week_id || 'all'}/100`);
+        keysToPurge.add(`board-total/${s.game}/${s.scope}/${s.week_id || 'all'}`);
+      }
+      for (const v of accVotesRes.results || []) {
+        stmts.push(
+          db
+            .prepare(
+              `UPDATE rating_aggregates SET cnt = MAX(0, cnt - 1)
+               WHERE game = ? AND scope = ? AND field = ? AND choice = ?`
+            )
+            .bind(v.game, v.scope, v.field, v.choice)
+        );
+        keysToPurge.add('stats/ratings.json');
+        keysToPurge.add(`tally-agg/${v.game}/${v.scope}/${v.field}`);
+      }
+
+      // Completely delete old account saves, scores, and rating votes before transferring guest records
+      stmts.push(
+        db.prepare('DELETE FROM game_saves WHERE player_id = ?').bind(accountId),
+        db.prepare('DELETE FROM scores WHERE player_id = ?').bind(accountId),
+        db.prepare('DELETE FROM ratings_votes WHERE player_id = ?').bind(accountId)
+      );
+
+      for (const gs of guestSavesRes.results || []) {
+        const guestDecoded = await decodeSaveJson(gs.value_json);
         const stored = await encodeSaveJson(guestDecoded || '{}');
         stmts.push(
           db
@@ -957,39 +1003,74 @@ async function mergeGuestIntoAccount(
             )
             .bind(accountId, gs.game, stored, now)
         );
-      } else {
-        const accDecoded = await decodeSaveJson(accRaw);
-        const mergedSave =
-          gs.game === 'ouchworld'
-            ? mergeWorldSaves(accDecoded, guestDecoded, mode)
-            : mergeServerSaves(accDecoded, guestDecoded, mode);
-        const stored = await encodeSaveJson(JSON.stringify(mergedSave));
-        stmts.push(
-          db
-            .prepare('UPDATE game_saves SET value_json = ?, updated_at = ? WHERE player_id = ? AND game = ?')
-            .bind(stored, now, accountId, gs.game)
-        );
       }
-    }
 
-    for (const s of guestScoresRes.results || []) {
-      const scoreVal = Number(s.score) || 0;
-      const updatedVal = Number(s.updated_at) || now;
-      if (mode === 'device') {
+      for (const s of guestScoresRes.results || []) {
+        const scoreVal = Number(s.score) || 0;
+        const updatedVal = Number(s.updated_at) || now;
         stmts.push(
           db
             .prepare(
               `INSERT INTO scores (game, scope, week_id, player_id, name, score, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(game, scope, week_id, player_id)
-               DO UPDATE SET
-                 name = excluded.name,
-                 score = excluded.score,
-                 updated_at = excluded.updated_at`
+               DO UPDATE SET name = excluded.name, score = excluded.score, updated_at = excluded.updated_at`
             )
             .bind(s.game, s.scope, s.week_id, accountId, canonicalName, scoreVal, updatedVal)
         );
-      } else {
+        keysToPurge.add(`board/${s.game}/${s.scope}/${s.week_id || 'all'}/100`);
+        keysToPurge.add(`board-total/${s.game}/${s.scope}/${s.week_id || 'all'}`);
+      }
+
+      for (const v of guestVotesRes.results || []) {
+        stmts.push(
+          db
+            .prepare(
+              `INSERT INTO ratings_votes (game, scope, field, player_id, choice, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?)
+               ON CONFLICT(game, scope, field, player_id) DO NOTHING`
+            )
+            .bind(v.game, v.scope, v.field, accountId, v.choice, v.updated_at || now)
+        );
+        keysToPurge.add('stats/ratings.json');
+        keysToPurge.add(`tally-agg/${v.game}/${v.scope}/${v.field}`);
+      }
+    } else {
+      const accSavesByGame = new Map<string, string>();
+      for (const r of accSavesRes.results || []) accSavesByGame.set(r.game, r.value_json);
+
+      for (const gs of guestSavesRes.results || []) {
+        const guestDecoded = await decodeSaveJson(gs.value_json);
+        const accRaw = accSavesByGame.get(gs.game);
+        if (!accRaw) {
+          const stored = await encodeSaveJson(guestDecoded || '{}');
+          stmts.push(
+            db
+              .prepare(
+                `INSERT INTO game_saves (player_id, game, value_json, updated_at)
+                 VALUES (?, ?, ?, ?)
+                 ON CONFLICT(player_id, game) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`
+              )
+              .bind(accountId, gs.game, stored, now)
+          );
+        } else {
+          const accDecoded = await decodeSaveJson(accRaw);
+          const mergedSave =
+            gs.game === 'ouchworld'
+              ? mergeWorldSaves(accDecoded, guestDecoded, 'merge')
+              : mergeServerSaves(accDecoded, guestDecoded, 'merge');
+          const stored = await encodeSaveJson(JSON.stringify(mergedSave));
+          stmts.push(
+            db
+              .prepare('UPDATE game_saves SET value_json = ?, updated_at = ? WHERE player_id = ? AND game = ?')
+              .bind(stored, now, accountId, gs.game)
+          );
+        }
+      }
+
+      for (const s of guestScoresRes.results || []) {
+        const scoreVal = Number(s.score) || 0;
+        const updatedVal = Number(s.updated_at) || now;
         stmts.push(
           db
             .prepare(
@@ -1003,83 +1084,100 @@ async function mergeGuestIntoAccount(
             )
             .bind(s.game, s.scope, s.week_id, accountId, canonicalName, scoreVal, updatedVal)
         );
+        keysToPurge.add(`board/${s.game}/${s.scope}/${s.week_id || 'all'}/100`);
+        keysToPurge.add(`board-total/${s.game}/${s.scope}/${s.week_id || 'all'}`);
       }
-      keysToPurge.add(`board/${s.game}/${s.scope}/${s.week_id || 'all'}/100`);
-      keysToPurge.add(`board-total/${s.game}/${s.scope}/${s.week_id || 'all'}`);
+
+      for (const s of accScoresRes.results || []) {
+        if (canonicalName && canonicalName !== 'Player' && s.name !== canonicalName) {
+          stmts.push(
+            db
+              .prepare('UPDATE scores SET name = ? WHERE game = ? AND scope = ? AND week_id = ? AND player_id = ?')
+              .bind(canonicalName, s.game, s.scope, s.week_id, accountId)
+          );
+        }
+        keysToPurge.add(`board/${s.game}/${s.scope}/${s.week_id || 'all'}/100`);
+        keysToPurge.add(`board-total/${s.game}/${s.scope}/${s.week_id || 'all'}`);
+      }
+
+      // Reconcile rating votes in one pass without double-counting aggregates
+      const accVoteKeys = new Set(
+        (accVotesRes.results || []).map((v) => `${v.game}\0${v.scope}\0${v.field}`)
+      );
+      for (const v of guestVotesRes.results || []) {
+        const vk = `${v.game}\0${v.scope}\0${v.field}`;
+        if (!accVoteKeys.has(vk)) {
+          stmts.push(
+            db
+              .prepare(
+                `INSERT INTO ratings_votes (game, scope, field, player_id, choice, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?)
+                 ON CONFLICT(game, scope, field, player_id) DO NOTHING`
+              )
+              .bind(v.game, v.scope, v.field, accountId, v.choice, v.updated_at || now)
+          );
+          accVoteKeys.add(vk);
+        } else {
+          stmts.push(
+            db
+              .prepare(
+                `UPDATE rating_aggregates SET cnt = MAX(0, cnt - 1)
+                 WHERE game = ? AND scope = ? AND field = ? AND choice = ?`
+              )
+              .bind(v.game, v.scope, v.field, v.choice)
+          );
+          keysToPurge.add('stats/ratings.json');
+          keysToPurge.add(`tally-agg/${v.game}/${v.scope}/${v.field}`);
+        }
+      }
     }
 
-    for (const s of accScoresRes.results || []) {
-      if (canonicalName && canonicalName !== 'Player' && s.name !== canonicalName) {
-        stmts.push(
-          db
-            .prepare('UPDATE scores SET name = ? WHERE game = ? AND scope = ? AND week_id = ? AND player_id = ?')
-            .bind(canonicalName, s.game, s.scope, s.week_id, accountId)
-        );
-      }
-      keysToPurge.add(`board/${s.game}/${s.scope}/${s.week_id || 'all'}/100`);
-      keysToPurge.add(`board-total/${s.game}/${s.scope}/${s.week_id || 'all'}`);
+    if (hasGuestPlayer) {
+      stmts.push(
+        db.prepare('DELETE FROM game_saves WHERE player_id = ?').bind(guestPlayerId),
+        db.prepare('DELETE FROM scores WHERE player_id = ?').bind(guestPlayerId),
+        db.prepare('DELETE FROM ratings_votes WHERE player_id = ?').bind(guestPlayerId),
+        db.prepare('DELETE FROM players WHERE player_id = ? AND firebase_uid IS NULL').bind(guestPlayerId)
+      );
     }
 
-    // Reconcile rating votes in one pass without double-counting aggregates
-    const accVoteKeys = new Set(
-      (accVotesRes.results || []).map((v) => `${v.game}\0${v.scope}\0${v.field}`)
-    );
-    for (const v of guestVotesRes.results || []) {
-      const vk = `${v.game}\0${v.scope}\0${v.field}`;
-      if (!accVoteKeys.has(vk)) {
-        stmts.push(
-          db
-            .prepare(
-              `INSERT INTO ratings_votes (game, scope, field, player_id, choice, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?)
-               ON CONFLICT(game, scope, field, player_id) DO NOTHING`
-            )
-            .bind(v.game, v.scope, v.field, accountId, v.choice, v.updated_at || now)
-        );
-        accVoteKeys.add(vk);
-      } else {
-        stmts.push(
-          db
-            .prepare(
-              `UPDATE rating_aggregates SET cnt = MAX(0, cnt - 1)
-               WHERE game = ? AND scope = ? AND field = ? AND choice = ?`
-            )
-            .bind(v.game, v.scope, v.field, v.choice)
-        );
-        keysToPurge.add('stats/ratings.json');
-        keysToPurge.add(`tally-agg/${v.game}/${v.scope}/${v.field}`);
-      }
+    if (stmts.length > 0) await db.batch(stmts);
+    if (hasGuestPlayer) {
+      await db
+        .prepare('UPDATE tickets SET player_id = ? WHERE player_id = ?')
+        .bind(accountId, guestPlayerId)
+        .run()
+        .catch(() => {});
     }
-
-    stmts.push(
-      db.prepare('DELETE FROM game_saves WHERE player_id = ?').bind(guestPlayerId),
-      db.prepare('DELETE FROM scores WHERE player_id = ?').bind(guestPlayerId),
-      db.prepare('DELETE FROM ratings_votes WHERE player_id = ?').bind(guestPlayerId),
-      db.prepare('DELETE FROM players WHERE player_id = ? AND firebase_uid IS NULL').bind(guestPlayerId)
-    );
-
-    await db.batch(stmts);
   } else {
     await ensurePlayerRow(db, identity, false);
   }
 
   const accNameAfter = (await readPlayerName(db, accountId)) || sanitizeNickname(identity.fbUser?.name) || '';
-  if (guestDailyUid && guestDailyUid !== accountId) {
-    await mergeDailyGuestIntoAccount(db, guestDailyUid, accountId, accNameAfter, now);
-    // Backfill player name from Daily if account player row still had no name
-    if (!accNameAfter) {
-      const dailyRow = await db
-        .prepare('SELECT name FROM daily_players WHERE uid = ?')
-        .bind(accountId)
-        .first<{ name: string }>();
-      const dName = sanitizeNickname(dailyRow?.name || '') || '';
-      if (dName && dName !== 'Player') {
-        await db
-          .prepare("UPDATE players SET name = ?, updated_at = ? WHERE player_id = ? AND (name = '' OR name IS NULL)")
-          .bind(dName, now, accountId)
-          .run()
-          .catch(() => {});
-      }
+  if (mode === 'device') {
+    await mergeDailyGuestIntoAccount(
+      db,
+      guestDailyUid && guestDailyUid !== accountId ? guestDailyUid : '',
+      accountId,
+      accNameAfter,
+      now,
+      'device'
+    );
+  } else if (guestDailyUid && guestDailyUid !== accountId) {
+    await mergeDailyGuestIntoAccount(db, guestDailyUid, accountId, accNameAfter, now, 'merge');
+  }
+  if (!accNameAfter) {
+    const dailyRow = await db
+      .prepare('SELECT name FROM daily_players WHERE uid = ?')
+      .bind(accountId)
+      .first<{ name: string }>();
+    const dName = sanitizeNickname(dailyRow?.name || '') || '';
+    if (dName && dName !== 'Player') {
+      await db
+        .prepare("UPDATE players SET name = ?, updated_at = ? WHERE player_id = ? AND (name = '' OR name IS NULL)")
+        .bind(dName, now, accountId)
+        .run()
+        .catch(() => {});
     }
   }
 
@@ -1825,8 +1923,8 @@ export default {
 
           if (req.method === 'POST') {
             const body = await readJsonBody(req);
-            const keep = String(body.keep || 'merge').toLowerCase();
-            if (keep === 'account') {
+            const rawKeep = String(body.keep || 'merge').toLowerCase();
+            if (rawKeep === 'account') {
               if (guestPlayerId || guestDailyUid) {
                 await discardGuestData(db, guestPlayerId, guestDailyUid, ctx);
               }
@@ -1835,11 +1933,12 @@ export default {
                 setCookies: clearGuestSessionCookies(req),
               });
             }
-            const mode: 'merge' | 'device' = keep === 'device' ? 'device' : 'merge';
-            if (guestPlayerId || guestDailyUid) {
-              await mergeGuestIntoAccount(db, identity, guestPlayerId, guestDailyUid, mode, ctx);
+            const mode: 'merge' | 'device' = rawKeep === 'device' ? 'device' : 'merge';
+            const forceReplace = mode === 'device' && body.replace === true;
+            if (guestPlayerId || guestDailyUid || forceReplace) {
+              await mergeGuestIntoAccount(db, identity, guestPlayerId, guestDailyUid, mode, ctx, forceReplace);
             }
-            return json({ ok: true, conflict: null, claimed: true }, req, env, {
+            return json({ ok: true, conflict: null, claimed: true, kept: mode }, req, env, {
               extraHeaders: { ...extraHeaders, 'x-xoci': '1' },
               setCookies: clearGuestSessionCookies(req),
             });

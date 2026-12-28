@@ -574,8 +574,52 @@ export class DailyChallengeStore {
     };
   }
 
-  mergeGuestPlayer(guestUid: string, accountUid: string, preferredName = '', nowMs = Date.now()): boolean {
-    if (!guestUid || !accountUid || guestUid === accountUid) return false;
+  mergeGuestPlayer(
+    guestUid: string,
+    accountUid: string,
+    preferredName = '',
+    nowMs = Date.now(),
+    mode: 'merge' | 'device' = 'merge'
+  ): boolean {
+    if (!accountUid) return false;
+    if (mode === 'device') {
+      this.deletePlayer(accountUid);
+      if (!guestUid || guestUid === accountUid) return true;
+      const guest = this.players.get(guestUid);
+      if (!guest) return true;
+      const guestOriginalDay = guest.day;
+      const guestOriginalInvite = guest.invite;
+      syncPlayerDay(guest, nowMs);
+      const accRef = crypto.createHash('sha1').update(`ref:${accountUid}`).digest('hex').slice(0, 18);
+      const pickName =
+        (guest.name && guest.name !== 'Player' ? guest.name : '') ||
+        (preferredName && preferredName !== 'Player' ? preferredName : '') ||
+        'Player';
+      guest.uid = accountUid;
+      guest.ref = accRef;
+      guest.name = pickName;
+      guest.invite =
+        guestOriginalDay === guest.day && guestOriginalInvite
+          ? guestOriginalInvite
+          : crypto.createHash('sha1').update(`inv:${accountUid}:${guest.day}`).digest('hex').slice(0, 18);
+      this.players.set(accountUid, guest);
+      this.players.delete(guestUid);
+      for (const h of this.helps) {
+        if (h.targetUid === guestUid) {
+          h.targetUid = accountUid;
+          h.targetRef = accRef;
+          h.targetName = pickName;
+        }
+        if (h.helperUid === guestUid) {
+          h.helperUid = accountUid;
+          h.helperRef = accRef;
+          h.helperName = pickName;
+        }
+      }
+      return true;
+    }
+
+    if (!guestUid || guestUid === accountUid) return false;
     const guest = this.players.get(guestUid);
     if (!guest) return false;
     const guestOriginalDay = guest.day;

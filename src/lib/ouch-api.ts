@@ -240,15 +240,55 @@ export class LocalOuchApiStore {
     mode: 'merge' | 'device',
     fallbackName = ''
   ): string {
-    if (!guestPlayerId || !accountPlayerId || guestPlayerId === accountPlayerId) {
+    if (!accountPlayerId) return '';
+    if (mode === 'device') {
+      const hasGuest = Boolean(guestPlayerId && guestPlayerId !== accountPlayerId);
+      const guestName = hasGuest ? this.names.get(guestPlayerId) || '' : '';
+      const canonicalName = guestName || sanitizeNickname(fallbackName) || 'Player';
+
+      // Fully clear old account saves, scores, tallies, and name before replacing with guest data
+      this.deletePlayer(accountPlayerId);
+      if (canonicalName && canonicalName !== 'Player') {
+        this.names.set(accountPlayerId, canonicalName);
+      }
+
+      if (hasGuest) {
+        const guestSaveKeys = Array.from(this.saves.keys()).filter((k) => k.startsWith(`${guestPlayerId}:`));
+        for (const k of guestSaveKeys) {
+          const g = k.slice(guestPlayerId.length + 1);
+          const guestVal = this.saves.get(k);
+          if (guestVal) this.saves.set(`${accountPlayerId}:${g}`, { ...guestVal });
+          this.saves.delete(k);
+        }
+        for (const board of this.scores.values()) {
+          const guestRow = board.get(guestPlayerId);
+          if (guestRow) {
+            board.set(accountPlayerId, {
+              name: canonicalName,
+              score: guestRow.score,
+              at: guestRow.at,
+            });
+            board.delete(guestPlayerId);
+          }
+        }
+        for (const map of this.tallies.values()) {
+          const guestChoice = map.get(guestPlayerId);
+          if (guestChoice) {
+            map.set(accountPlayerId, guestChoice);
+            map.delete(guestPlayerId);
+          }
+        }
+        this.names.delete(guestPlayerId);
+      }
+      return canonicalName === 'Player' ? '' : canonicalName;
+    }
+
+    if (!guestPlayerId || guestPlayerId === accountPlayerId) {
       return this.names.get(accountPlayerId) || '';
     }
     const guestName = this.names.get(guestPlayerId) || '';
     const accName = this.names.get(accountPlayerId) || '';
-    const canonicalName =
-      mode === 'device'
-        ? guestName || accName || sanitizeNickname(fallbackName) || 'Player'
-        : accName || guestName || sanitizeNickname(fallbackName) || 'Player';
+    const canonicalName = accName || guestName || sanitizeNickname(fallbackName) || 'Player';
     if (canonicalName && canonicalName !== 'Player') {
       this.names.set(accountPlayerId, canonicalName);
     }
@@ -259,7 +299,7 @@ export class LocalOuchApiStore {
       const guestVal = this.saves.get(k);
       const accVal = this.saves.get(`${accountPlayerId}:${g}`);
       if (guestVal) {
-        if (!accVal || mode === 'device') {
+        if (!accVal) {
           this.saves.set(`${accountPlayerId}:${g}`, { ...guestVal });
         } else {
           const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
@@ -311,7 +351,7 @@ export class LocalOuchApiStore {
       const guestRow = board.get(guestPlayerId);
       const accRow = board.get(accountPlayerId);
       if (guestRow) {
-        if (!accRow || mode === 'device') {
+        if (!accRow) {
           board.set(accountPlayerId, {
             name: canonicalName,
             score: guestRow.score,

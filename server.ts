@@ -412,8 +412,8 @@ async function start() {
       return;
     }
 
-    const keep = String(req.body?.keep || 'merge').toLowerCase();
-    if (keep === 'account') {
+    const rawKeep = String(req.body?.keep || 'merge').toLowerCase();
+    if (rawKeep === 'account') {
       if (guestPlayerId) localApi.deletePlayer(guestPlayerId);
       if (guestDailyUid) dailyStore.deletePlayer(guestDailyUid);
       res.setHeader('x-xoci', '1');
@@ -422,12 +422,20 @@ async function start() {
       return;
     }
 
-    const mode: 'merge' | 'device' = keep === 'device' ? 'device' : 'merge';
-    const mergedName = localApi.mergeGuestPlayer(guestPlayerId, id.playerId, mode, id.fbUser.name || '');
-    if (guestDailyUid) dailyStore.mergeGuestPlayer(guestDailyUid, id.playerId, mergedName || id.fbUser.name || '');
+    const mode: 'merge' | 'device' = rawKeep === 'device' ? 'device' : 'merge';
+    const forceReplace = mode === 'device' && req.body?.replace === true;
+    const hasGuestAny = Boolean(guestPlayerId || guestDailyUid);
+    if (hasGuestAny || forceReplace) {
+      const mergedName = localApi.mergeGuestPlayer(guestPlayerId, id.playerId, mode, id.fbUser.name || '');
+      if (mode === 'device') {
+        dailyStore.mergeGuestPlayer(guestDailyUid, id.playerId, mergedName || id.fbUser.name || '', Date.now(), 'device');
+      } else if (guestDailyUid) {
+        dailyStore.mergeGuestPlayer(guestDailyUid, id.playerId, mergedName || id.fbUser.name || '', Date.now(), 'merge');
+      }
+    }
     res.setHeader('x-xoci', '1');
     clearGuestCookies(req, res);
-    res.json({ ok: true, conflict: null, claimed: true });
+    res.json({ ok: true, conflict: null, claimed: true, kept: mode });
   });
   app.post('/c3ir/:game/score', async (req, res) => {
     const id = await resolvePlayerIdentity(req, res);
