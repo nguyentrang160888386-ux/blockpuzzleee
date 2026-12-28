@@ -675,3 +675,54 @@ test('Utopia loader matches original streaming retry, progress heartbeat, view/p
   // Verify /cef7/* is cached as immutable in public/_headers
   assert.ok(headers.includes('/cef7/*\n  Cache-Control: public, max-age=31536000, immutable'));
 });
+
+test('Audio leak fixes, Bin sound mix rebalance, loadOuchVoices retry, and adaptive Bin rendering are wired cleanly', async () => {
+  const fs = await import('node:fs');
+  const host = fs.readFileSync('public/r6lf/3b5dbbea88a7.js', 'utf8');
+
+  // No device-name sniffing; strictly adaptive
+  assert.ok(!/\b(redmi|helio|mali|adreno|snapdragon)\b/i.test(host));
+
+  // Audio node leak disconnect bags across tone, cry, vox, shriek, stretchCreak, rustyCreak
+  for (const needle of [
+    'const _tvb = [];',
+    'const _tb = [osc, g, ..._tvb];',
+    'const _cb = [src];',
+    'const _vb = [src, sub];',
+    '_vb.push(vib, vib2, vg, vg2, jit, jl, jg, subG, rs, rl, rg);',
+    'const _sb = [...oscs];',
+    '_sb.push(fj, fjl, fjg, subG, sn, snl, sng);',
+    'const _stb = [o, bp, am, amg, g2, g];',
+    'const _rcb = [o, bp, am, amg, g2, g];',
+  ]) {
+    assert.ok(host.includes(needle), `Missing leak-fix needle: ${needle}`);
+  }
+
+  // Relaxed double-compression & IR cap & adaptive warmBinSounds
+  assert.ok(host.includes('_lim.threshold.value = -1.5; _lim.knee.value = 4; _lim.ratio.value = 8;'));
+  assert.ok(host.includes('comp.threshold.value = -12; comp.knee.value = 18; comp.ratio.value = 1.8;'));
+  assert.ok(host.includes('Math.min(sec, 0.95)'));
+  assert.ok(host.includes("(window.__obLowPerf && G.rescue.phase !== 'play')"));
+
+  // Bin voices retry + same-origin + cache strategy
+  assert.ok(host.includes('for(let _a=0;_a<3&&!stage.calls;_a++)'));
+  assert.ok(host.includes('/cef7/ouch-bin-voices.e39ea1583b.json'));
+
+  // Balanced Bin cutting/creak/wail/groan/moan mix (no muted cues)
+  assert.ok(host.includes('tteudeukWet:0.78, dullBite:0.78, wetSquelch:0.76, grind:0.78, slipSqueak:0.76, rustyCreak:0.42'));
+  assert.ok(host.includes('sobWail:0.38, binCreak:0.35'));
+  assert.ok(host.includes('f0: G.rescue ? 215 : 300'));
+  assert.ok(host.includes('f0: (G.rescue ? 225 : 330)'));
+
+  // Adaptive Bin/Classic rendering optimizations
+  assert.ok(host.includes("const GZ = { SEG: (typeof matchMedia==='function' && matchMedia('(pointer:coarse)').matches) ? 24 : 48"));
+  assert.ok(host.includes('new THREE.MeshStandardMaterial({ map: T.tex, bumpMap: T.bump, bumpScale: 0.022'));
+  assert.ok(host.includes('slowFrames>=16'));
+  assert.ok(host.includes('window.__obLowPerf = pixelCap <= 1.25;'));
+  assert.ok(host.includes('paintPickup(_m,1,!!G.rescue)'));
+  assert.ok(host.includes("if (G.cut?.mode === 'anim' || G.rescue?.phase === 'pour') return;"));
+
+  // Preserves transformHostScript idempotency
+  assert.equal(transformHostScript(host), host);
+});
+
