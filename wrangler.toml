@@ -1,0 +1,41 @@
+name = "block-puzzle"
+main = "cloudflare/src/index.ts"
+compatibility_date = "2025-02-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Firebase project ID used strictly for verifying Google Sign-In ID tokens (RS256 JWKS)
+FIREBASE_PROJECT_ID = "block-puzzle01"
+
+# Exact origins allowed for API requests (never use "*" with auth)
+ALLOWED_ORIGINS = "https://block-puzzle.onlinevn.workers.dev,https://ais-dev-3l2okufcdfpz6vn3mdmqwp-571707160487.asia-southeast1.run.app,https://ais-pre-3l2okufcdfpz6vn3mdmqwp-571707160487.asia-southeast1.run.app,http://localhost:3000"
+
+# Static game site built by `npm run build` into ./dist
+# Only API paths hit the Worker first; HTML, images, audio, and /c3ir/er4.js serve free from CDN.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = [
+  "/health",
+  "/c3ir/*",
+  "!/c3ir/er4.js",
+  "/t454/*",
+  "/chi3",
+  "/chi3/*",
+  "/api/daily/ouchblocks/*",
+  "/stats/*",
+  "/b5j/*",
+  "/block-puzzle-torture-leaderboard",
+  "/block-puzzle-torture-leaderboard/*"
+]
+
+# Cloudflare D1 database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "ouchblocks-db"
+database_id = "f958b5df-74f2-42fe-9c1d-7de7366accc0"
+
+# Automatic daily cleanup at 17:15 UTC (00:15 GMT+7)
+[triggers]
+crons = ["15 17 * * *"]
+

@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Google player profile stored under /users/{uid}.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 150 },
+        "displayName": { "type": "string", "maxLength": 60 },
+        "nickname": { "type": "string", "maxLength": 20 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "GameSave": {
+      "title": "GameSave",
+      "description": "Player cloud save document matching the OuchBlocks `ouchmain` schema.",
+      "type": "object",
+      "properties": {
+        "value": { "type": "object" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["value", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public leaderboard entry scoped by game and period (e.g. ouchmain_all, ouchmain_2026-W52, ouchbin_rescue).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "score": { "type": "integer" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uid", "name", "score", "updatedAt"]
+    },
+    "RatingVote": {
+      "title": "RatingVote",
+      "description": "Individual player star rating vote (1-5) for the game.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "stars": { "type": "integer" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uid", "stars", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profile readable and writable only by the owning authenticated user."
+    },
+    "/users/{uid}/saves/{gameId}": {
+      "schema": { "$ref": "#/entities/GameSave" },
+      "description": "Private cloud save documents (e.g. ouchmain) readable and writable only by the owning user."
+    },
+    "/leaderboards/{boardId}/entries/{uid}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public leaderboard rows; each signed-in user may only create/update their own entry with monotonic valid score."
+    },
+    "/ratings_votes/{uid}": {
+      "schema": { "$ref": "#/entities/RatingVote" },
+      "description": "One rating vote document per signed-in user."
+    }
+  }
+}

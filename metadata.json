@@ -1,0 +1,8 @@
+{
+  "name": "Block Puzzle 1",
+  "description": "Play Block Puzzle Torture free online at OuchBlocks. Fill the wooden tray, cut blocks to fit and toss the extras. Play on mobile or desktop with no download.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
